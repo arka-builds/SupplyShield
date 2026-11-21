@@ -1,25 +1,9 @@
 
-import os
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import text
+from db_connection import create_db_engine
 
-# --------------------------------------------------
-# 1. Connect to MySQL
-# --------------------------------------------------
-load_dotenv()
-
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
-
-engine = create_engine(connection_url)
+engine = create_db_engine()
 
 # --------------------------------------------------
 # 2. Supplier performance
@@ -29,6 +13,7 @@ SELECT
     s.supplier_id,
     s.supplier_name,
     COUNT(po.order_id) AS total_orders,
+    SUM(CASE WHEN po.actual_delivery_date IS NOT NULL THEN 1 ELSE 0 END) AS completed_orders,
     SUM(
         CASE
             WHEN po.actual_delivery_date IS NOT NULL
@@ -73,7 +58,7 @@ def supplier_recommendations(df):
     recommendations = []
 
     for _, row in df.iterrows():
-        total = int(row["total_orders"] or 0)
+        total = int(row["completed_orders"] or 0)
         late = int(row["late_orders"] or 0)
         average_delay = row["average_late_days"]
 
@@ -109,13 +94,13 @@ def supplier_recommendations(df):
 
         if pd.notna(average_delay):
             evidence = (
-                f"{late} late order(s) out of {total}; "
+                f"{late} late delivery/deliveries out of {total} completed; "
                 f"average delay on late orders: "
                 f"{average_delay:.1f} day(s)"
             )
         else:
             evidence = (
-                f"{late} late order(s) out of {total}; "
+                f"{late} late delivery/deliveries out of {total} completed; "
                 "no average delay available"
             )
 

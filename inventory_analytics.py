@@ -1,23 +1,9 @@
 
-import os
-
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import text
+from db_connection import create_db_engine
 
-load_dotenv()
-
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
-
-engine = create_engine(connection_url)
+engine = create_db_engine()
 
 query = """
 SELECT

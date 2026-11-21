@@ -1,22 +1,9 @@
 
-import os
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import text
+from db_connection import create_db_engine
 
-load_dotenv()
-
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
-
-engine = create_engine(connection_url)
+engine = create_db_engine()
 
 
 def run_check(connection, name, query):
@@ -51,15 +38,22 @@ checks = [
         """,
     ),
     (
-        "Missing purchase order dates or status",
+        "Missing required purchase order fields",
         """
-        SELECT order_id, order_date, expected_delivery_date,
-               actual_delivery_date, order_status
+        SELECT order_id, order_date, expected_delivery_date, order_status
         FROM purchase_orders
         WHERE order_date IS NULL
            OR expected_delivery_date IS NULL
-           OR actual_delivery_date IS NULL
            OR order_status IS NULL
+        """,
+    ),
+    (
+        "Delivered orders without an actual delivery date",
+        """
+        SELECT order_id, order_status, actual_delivery_date
+        FROM purchase_orders
+        WHERE order_status = 'Delivered'
+          AND actual_delivery_date IS NULL
         """,
     ),
     (

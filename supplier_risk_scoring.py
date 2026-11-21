@@ -1,23 +1,9 @@
 
-import os
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import text
+from db_connection import create_db_engine
 
-# 1. Load MySQL configuration
-load_dotenv()
-
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
-
-engine = create_engine(connection_url)
+engine = create_db_engine()
 
 # 2. Retrieve supplier delivery performance
 query = """
@@ -25,6 +11,7 @@ SELECT
     s.supplier_id,
     s.supplier_name,
     COUNT(po.order_id) AS total_orders,
+    SUM(CASE WHEN po.actual_delivery_date IS NOT NULL THEN 1 ELSE 0 END) AS completed_orders,
     SUM(
         CASE
             WHEN po.actual_delivery_date IS NOT NULL
@@ -58,7 +45,7 @@ ORDER BY s.supplier_name;
 
 def classify_risk(row):
     # Avoid strong conclusions from very small samples.
-    if row["total_orders"] < 3:
+    if row["completed_orders"] < 3:
         return "LIMITED DATA"
 
     if row["risk_score"] >= 60:
@@ -82,7 +69,7 @@ def main():
 
         df["late_delivery_pct"] = (
             df["late_orders"]
-            .div(df["total_orders"].replace(0, pd.NA))
+            .div(df["completed_orders"].replace(0, pd.NA))
             .mul(100)
             .fillna(0)
             .round(2)
@@ -122,6 +109,7 @@ def main():
             "risk_rank",
             "supplier_name",
             "total_orders",
+            "completed_orders",
             "late_orders",
             "late_delivery_pct",
             "average_late_days",

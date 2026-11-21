@@ -1,28 +1,15 @@
 
-import os
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import text
+from db_connection import create_db_engine
 
-load_dotenv()
-
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
-
-engine = create_engine(connection_url)
 
 SUPPLIER_QUERY = """
 SELECT
     s.supplier_id,
     s.supplier_name,
     COUNT(po.order_id) AS total_orders,
+    SUM(CASE WHEN po.actual_delivery_date IS NOT NULL THEN 1 ELSE 0 END) AS completed_orders,
     SUM(
         CASE
             WHEN po.actual_delivery_date IS NOT NULL
@@ -69,10 +56,11 @@ JOIN products AS p
 def build_supplier_risks(df):
     df["late_orders"] = df["late_orders"].fillna(0)
     df["total_orders"] = df["total_orders"].fillna(0)
+    df["completed_orders"] = df["completed_orders"].fillna(0)
 
     df["late_delivery_pct"] = (
         df["late_orders"]
-        .div(df["total_orders"].replace(0, float("nan")))
+        .div(df["completed_orders"].replace(0, float("nan")))
         .mul(100)
         .fillna(0)
     )
@@ -87,7 +75,7 @@ def build_supplier_risks(df):
     ).round(2)
 
     def supplier_priority(row):
-        if row["total_orders"] < 3:
+        if row["completed_orders"] < 3:
             return "LIMITED DATA"
         if row["risk_score"] >= 60:
             return "HIGH RISK"
@@ -103,7 +91,7 @@ def build_supplier_risks(df):
     df["key_indicator"] = df.apply(
         lambda r: (
             f'{int(r["late_orders"])} late of '
-            f'{int(r["total_orders"])} orders; '
+            f'{int(r["completed_orders"])} completed deliveries; '
             f'{r["late_delivery_pct"]:.1f}% late'
         ),
         axis=1,
@@ -199,6 +187,7 @@ def build_inventory_risks(df):
 
 
 def main():
+    engine = create_db_engine()
     try:
         with engine.connect() as connection:
             suppliers = pd.read_sql(

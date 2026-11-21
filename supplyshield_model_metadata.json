@@ -1,0 +1,20 @@
+{
+    "project": "SupplyShield",
+    "model_type": "Regularized Random Forest",
+    "target": "was_late",
+    "training_rows": 400,
+    "test_rows": 100,
+    "features": [
+        "supplier_id",
+        "supplier_region",
+        "supplier_category",
+        "product_id",
+        "product_category",
+        "quantity",
+        "unit_cost",
+        "planned_lead_days"
+    ],
+    "data_source": "SYNTHETIC",
+    "status": "Prototype only",
+    "limitation": "Model trained on simulated labels. Real-world predictive performance is not established."
+}

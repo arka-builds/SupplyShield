@@ -1,27 +1,11 @@
 
-import os
 from pathlib import Path
 
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import text
+from db_connection import create_db_engine
 
-# --------------------------------------------------
-# 1. Load database settings
-# --------------------------------------------------
-load_dotenv()
-
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
-
-engine = create_engine(connection_url)
+engine = create_db_engine()
 
 # --------------------------------------------------
 # 2. Supplier delivery and risk analysis
@@ -31,6 +15,7 @@ SELECT
     s.supplier_id,
     s.supplier_name,
     COUNT(po.order_id) AS total_orders,
+    SUM(CASE WHEN po.actual_delivery_date IS NOT NULL THEN 1 ELSE 0 END) AS completed_orders,
 
     SUM(
         CASE
@@ -54,7 +39,7 @@ SELECT
                  AND po.actual_delivery_date <= po.expected_delivery_date
                 THEN 1 ELSE 0
             END
-        ) / NULLIF(COUNT(po.order_id), 0),
+        ) / NULLIF(SUM(CASE WHEN po.actual_delivery_date IS NOT NULL THEN 1 ELSE 0 END), 0),
         2
     ) AS on_time_delivery_pct,
 
@@ -131,7 +116,7 @@ def main():
         ).round(2)
 
         def classify_supplier(row):
-            if row["total_orders"] < 3:
+            if row["completed_orders"] < 3:
                 return "LIMITED DATA"
             if row["late_delivery_pct"] >= 50:
                 return "HIGH RISK"
@@ -149,9 +134,10 @@ def main():
         late_orders = int(suppliers["late_orders"].sum())
         on_time_orders = int(suppliers["on_time_orders"].sum())
 
+        completed_orders = int(suppliers["completed_orders"].sum())
         on_time_pct = (
-            round(100 * on_time_orders / total_orders, 2)
-            if total_orders else 0
+            round(100 * on_time_orders / completed_orders, 2)
+            if completed_orders else 0
         )
 
         high_risk_suppliers = int(
@@ -169,6 +155,8 @@ def main():
              "value": total_suppliers},
             {"metric": "Total Purchase Orders",
              "value": total_orders},
+            {"metric": "Completed Deliveries",
+             "value": completed_orders},
             {"metric": "Late Orders",
              "value": late_orders},
             {"metric": "On-Time Delivery %",

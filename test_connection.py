@@ -1,37 +1,28 @@
+"""Verify SupplyShield's configured MySQL database and core tables."""
+from db_connection import verify_database
 
-import os
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+def main() -> int:
+    print("=" * 65)
+    print("SUPPLYSHIELD — MYSQL CONNECTION TEST")
+    print("=" * 65)
+    try:
+        result = verify_database()
+    except Exception as exc:
+        print("MYSQL CHECK FAILED")
+        print(f"Reason: {exc}")
+        print("Check that MySQL Server is running and that your .env settings are correct.")
+        return 1
 
-load_dotenv()
+    print("Connection: SUCCESS")
+    print(f"Database:   {result['database']}")
+    print(f"Server:     {result['version']}")
+    print("\nCore table row counts:")
+    for table, count in result["table_rows"].items():
+        print(f"  {table:<18} {count:>6}")
+    print("\nSchema verification: PASS")
+    return 0
 
-connection_url = URL.create(
-    drivername="mysql+mysqlconnector",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "3306")),
-    database=os.getenv("DB_NAME", "supplyshield"),
-)
 
-engine = create_engine(connection_url)
-
-try:
-    with engine.connect() as connection:
-        result = connection.execute(
-            text("SELECT DATABASE(), COUNT(*) FROM purchase_orders")
-        )
-        database_name, order_count = result.fetchone()
-
-        print("MySQL connection successful!")
-        print(f"Database: {database_name}")
-        print(f"Purchase orders found: {order_count}")
-
-except Exception as error:
-    print("MySQL connection failed.")
-    print(f"Error: {error}")
-
-finally:
-    engine.dispose()
+if __name__ == "__main__":
+    raise SystemExit(main())

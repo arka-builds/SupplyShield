@@ -1,78 +1,77 @@
+"""Check prediction exports and optional live MySQL connectivity."""
+from __future__ import annotations
 
 from pathlib import Path
+
 import pandas as pd
-import mysql.connector
 from dotenv import load_dotenv
-import os
 
-load_dotenv()
+from db_connection import get_database_settings, verify_database
 
-PREDICTIONS_FILE = Path("supplyshield_batch_predictions.csv")
+load_dotenv(Path(__file__).resolve().parent / ".env")
+PREDICTIONS_FILE = Path(__file__).resolve().parent / "supplyshield_batch_predictions.csv"
 
-def main():
-    print("=" * 60)
-    print("SUPPLYSHIELD — INTEGRATION CHECK")
-    print("=" * 60)
 
-    # Check 1: MySQL connection and source record count.
-    try:
-        connection = mysql.connector.connect(
-            host=os.getenv("DB_HOST", "127.0.0.1"),
-            port=int(os.getenv("DB_PORT", "3306")),
-            user=os.getenv("DB_USER", "root"),
-            password=os.getenv("DB_PASSWORD"),
-            database=os.getenv("DB_NAME", "supplyshield"),
-        )
-
-        cursor = connection.cursor()
-        cursor.execute("SELECT COUNT(*) FROM purchase_orders")
-        order_count = cursor.fetchone()[0]
-
-        print(f"PASS | MySQL connected; purchase orders: {order_count}")
-
-        cursor.close()
-        connection.close()
-    except Exception as error:
-        print(f"FAIL | MySQL connection: {error}")
-
-    # Check 2: Prediction CSV exists and has required columns.
+def check_predictions() -> bool:
     if not PREDICTIONS_FILE.exists():
-        print(f"FAIL | Prediction CSV missing: {PREDICTIONS_FILE}")
-        return
+        print(f"FAIL | Prediction CSV missing: {PREDICTIONS_FILE.name}")
+        return False
 
+    df = pd.read_csv(PREDICTIONS_FILE)
+    required = {
+        "order_id", "supplier_id", "product_id",
+        "predicted_was_late", "predicted_late_probability",
+        "predicted_outcome", "data_source",
+    }
+    missing = required - set(df.columns)
+    checks = {
+        "Required prediction columns": not missing,
+        "Non-empty prediction export": not df.empty,
+        "Unique order IDs": df["order_id"].is_unique if "order_id" in df else False,
+        "Prediction labels are 0/1": df["predicted_was_late"].isin([0, 1]).all()
+            if "predicted_was_late" in df else False,
+        "Probabilities are between 0 and 1": df["predicted_late_probability"].between(0, 1).all()
+            if "predicted_late_probability" in df else False,
+        "Rows clearly labelled as demo": (df["data_source"] == "SYNTHETIC_DEMO").all()
+            if "data_source" in df else False,
+    }
+    for label, passed in checks.items():
+        print(f"{'PASS' if passed else 'FAIL'} | {label}")
+    if missing:
+        print("Missing columns:", ", ".join(sorted(missing)))
+    return all(checks.values())
+
+
+def check_mysql() -> bool | None:
     try:
-        df = pd.read_csv(PREDICTIONS_FILE)
-
-        required = {
-            "order_id",
-            "predicted_was_late",
-            "predicted_late_probability",
-            "predicted_outcome",
-            "data_source",
-        }
-
-        if not required.issubset(df.columns):
-            print("FAIL | Prediction CSV is missing required columns")
-            return
-
-        print(f"PASS | Prediction CSV loaded; rows: {len(df)}")
-
-        valid_predictions = df["predicted_was_late"].isin([0, 1]).all()
-        valid_probabilities = df["predicted_late_probability"].between(0, 1).all()
-        unique_ids = df["order_id"].is_unique
-        labelled_demo = (df["data_source"] == "SYNTHETIC_DEMO").all()
-
-        print(f"{'PASS' if valid_predictions else 'FAIL'} | Prediction labels valid")
-        print(f"{'PASS' if valid_probabilities else 'FAIL'} | Probabilities within 0–1")
-        print(f"{'PASS' if unique_ids else 'FAIL'} | Order IDs unique")
-        print(f"{'PASS' if labelled_demo else 'FAIL'} | Rows labelled as synthetic demo")
-
-        print("\nIntegration check finished.")
-        print("These checks verify connectivity and data structure, not model accuracy.")
-
+        get_database_settings()
+    except ValueError as exc:
+        print(f"SKIP | MySQL not configured: {exc}")
+        return None
+    try:
+        result = verify_database()
+        counts = result["table_rows"]
+        print(f"PASS | MySQL connected to database: {result['database']}")
+        for table, count in counts.items():
+            print(f"PASS | {table}: {count} row(s)")
+        return True
     except Exception as error:
-        print(f"FAIL | Prediction CSV validation: {error}")
+        print(f"WARNING | MySQL connection/schema check failed: {error}")
+        return False
+
+
+def main() -> int:
+    print("=" * 65)
+    print("SUPPLYSHIELD — INTEGRATION CHECK")
+    print("=" * 65)
+    prediction_ok = check_predictions()
+    mysql_result = check_mysql()
+    print("\nIntegration summary:")
+    print(f"Prediction export: {'PASS' if prediction_ok else 'FAIL'}")
+    print(f"MySQL: {'PASS' if mysql_result else 'SKIPPED' if mysql_result is None else 'FAIL'}")
+    print("These checks verify connectivity and file structure, not model accuracy.")
+    return 0 if prediction_ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
