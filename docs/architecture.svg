@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">SupplyShield system architecture</title>
+  <desc id="desc">Architecture showing a React and Vite frontend communicating with a FastAPI backend, Python analytics and machine learning modules, and MySQL. A separate Python export workflow feeds Power BI Desktop. Docker Compose orchestrates the web, API and database containers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071426"/><stop offset="1" stop-color="#10253b"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#020817" flood-opacity=".32"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8ca7c2"/></marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2dd4bf"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif}.h1{font-size:38px;font-weight:750;fill:#f8fafc}.sub{font-size:17px;fill:#a9bdd0}.section{font-size:15px;font-weight:700;letter-spacing:2px;fill:#91a9bf}.cardtitle{font-size:23px;font-weight:700;fill:#fff}.body{font-size:16px;fill:#e2e8f0}.small{font-size:14px;fill:#c0d0df}.tiny{font-size:12px;fill:#a9bdd0}.pill{font-size:13px;font-weight:650;fill:#eaf5ff}.line{stroke:#8ca7c2;stroke-width:3;fill:none;marker-end:url(#arrow)}.tealline{stroke:#2dd4bf;stroke-width:3;fill:none;marker-end:url(#arrowTeal)}
+    </style>
+  </defs>
+  <rect width="1600" height="1080" rx="0" fill="url(#bg)"/>
+  <circle cx="1450" cy="110" r="210" fill="#164e63" opacity=".13"/><circle cx="90" cy="980" r="250" fill="#1d4ed8" opacity=".08"/>
+  <text x="72" y="78" class="h1">SUPPLYSHIELD</text>
+  <text x="73" y="112" class="sub">Supply Chain Analytics &amp; Risk Intelligence · System Architecture</text>
+  <rect x="1270" y="55" width="255" height="38" rx="19" fill="#123b4b" stroke="#2dd4bf" stroke-opacity=".55"/>
+  <text x="1397" y="79" text-anchor="middle" class="pill">FULL-STACK PLATFORM</text>
+
+  <text x="75" y="174" class="section">APPLICATION FLOW</text>
+  <!-- Frontend -->
+  <g filter="url(#shadow)">
+    <rect x="75" y="205" width="390" height="205" rx="20" fill="#102d4b" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="75" y="205" width="390" height="12" rx="6" fill="url(#blue)"/>
+  </g>
+  <circle cx="119" cy="260" r="23" fill="#1d4ed8"/><text x="119" y="267" text-anchor="middle" font-size="20" fill="#fff">UI</text>
+  <text x="157" y="267" class="cardtitle">Presentation Layer</text>
+  <text x="105" y="312" class="body" font-weight="700">React + Vite</text>
+  <text x="105" y="341" class="small">8 pages · CRUD forms · Search &amp; filters</text>
+  <text x="105" y="366" class="small">Charts · Risk register · CSV export</text>
+  <rect x="105" y="380" width="150" height="20" rx="10" fill="#1e40af"/><text x="180" y="394" text-anchor="middle" class="tiny">Nginx static hosting</text>
+
+  <!-- API -->
+  <g filter="url(#shadow)">
+    <rect x="605" y="205" width="390" height="205" rx="20" fill="#103b3b" stroke="#2dd4bf" stroke-width="2"/>
+    <rect x="605" y="205" width="390" height="12" rx="6" fill="url(#teal)"/>
+  </g>
+  <circle cx="649" cy="260" r="23" fill="#0f766e"/><text x="649" y="267" text-anchor="middle" font-size="19" fill="#fff">API</text>
+  <text x="687" y="267" class="cardtitle">Application Layer</text>
+  <text x="635" y="312" class="body" font-weight="700">FastAPI · Python</text>
+  <text x="635" y="341" class="small">REST endpoints · Request validation</text>
+  <text x="635" y="366" class="small">CRUD services · Analytics endpoints</text>
+  <rect x="635" y="380" width="185" height="20" rx="10" fill="#115e59"/><text x="727" y="394" text-anchor="middle" class="tiny">API-key protected writes</text>
+
+  <!-- DB -->
+  <g filter="url(#shadow)">
+    <rect x="1135" y="205" width="390" height="205" rx="20" fill="#3b2a16" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="1135" y="205" width="390" height="12" rx="6" fill="url(#amber)"/>
+  </g>
+  <circle cx="1179" cy="260" r="23" fill="#b45309"/><text x="1179" y="267" text-anchor="middle" font-size="19" fill="#fff">DB</text>
+  <text x="1217" y="267" class="cardtitle">Data Layer</text>
+  <text x="1165" y="312" class="body" font-weight="700">MySQL 8</text>
+  <text x="1165" y="341" class="small">Suppliers · Products</text>
+  <text x="1165" y="366" class="small">Purchase Orders · Inventory</text>
+  <rect x="1165" y="380" width="175" height="20" rx="10" fill="#92400e"/><text x="1252" y="394" text-anchor="middle" class="tiny">Relational persistence</text>
+
+  <path d="M465 307 H595" class="line"/><text x="530" y="290" text-anchor="middle" class="tiny">HTTPS / JSON</text>
+  <path d="M995 307 H1125" class="tealline"/><text x="1060" y="290" text-anchor="middle" class="tiny">SQLAlchemy</text>
+
+  <!-- Processing layer -->
+  <text x="75" y="475" class="section">BUSINESS LOGIC &amp; INTELLIGENCE</text>
+  <g filter="url(#shadow)">
+    <rect x="75" y="505" width="700" height="190" rx="18" fill="#142b43" stroke="#64748b" stroke-width="1.5"/>
+    <rect x="825" y="505" width="700" height="190" rx="18" fill="#2a2046" stroke="#8b5cf6" stroke-width="1.5"/>
+  </g>
+  <text x="110" y="548" class="cardtitle" font-size="21">Python Analytics &amp; Risk Engine</text>
+  <text x="110" y="582" class="body">• Supplier performance and risk scoring</text>
+  <text x="110" y="611" class="body">• Inventory health and reorder prioritization</text>
+  <text x="110" y="640" class="body">• Unified risk register and data-quality checks</text>
+  <text x="860" y="548" class="cardtitle" font-size="21">Machine Learning Workflow</text>
+  <text x="860" y="582" class="body">• Delivery-delay classification (scikit-learn)</text>
+  <text x="860" y="611" class="body">• Time-aware validation, baselines and evaluation</text>
+  <text x="860" y="640" class="body">• Saved model artifact (.joblib) used by API prototype</text>
+  <path d="M800 410 V455 H425 V495" class="line"/>
+  <path d="M800 455 H1175 V495" class="line"/>
+  <text x="800" y="445" text-anchor="middle" class="tiny">Backend invokes analytics / model services</text>
+
+  <!-- BI workflow -->
+  <text x="75" y="755" class="section">REPORTING &amp; DATA EXPORT WORKFLOW</text>
+  <g filter="url(#shadow)">
+    <rect x="75" y="785" width="390" height="150" rx="18" fill="#102d4b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect x="605" y="785" width="390" height="150" rx="18" fill="#123b3a" stroke="#2dd4bf" stroke-width="1.5"/>
+    <rect x="1135" y="785" width="390" height="150" rx="18" fill="#3b2a16" stroke="#f59e0b" stroke-width="1.5"/>
+  </g>
+  <text x="105" y="829" class="cardtitle" font-size="21">MySQL source tables</text>
+  <text x="105" y="863" class="small">Operational records</text>
+  <text x="105" y="889" class="small">Suppliers · Products · Orders · Inventory</text>
+  <text x="635" y="829" class="cardtitle" font-size="21">Python export runner</text>
+  <text x="635" y="863" class="small">run_mysql_analytics.py</text>
+  <text x="635" y="889" class="small">Generates five Power BI-ready CSV exports</text>
+  <text x="1165" y="829" class="cardtitle" font-size="21">Power BI Desktop</text>
+  <text x="1165" y="863" class="small">Import CSVs · Model · Visualize</text>
+  <text x="1165" y="889" class="small">Executive KPIs and interactive reporting</text>
+  <path d="M465 860 H595" class="line"/><text x="530" y="842" text-anchor="middle" class="tiny">Read</text>
+  <path d="M995 860 H1125" class="tealline"/><text x="1060" y="842" text-anchor="middle" class="tiny">CSV files</text>
+
+  <!-- deployment footer -->
+  <rect x="75" y="975" width="1450" height="62" rx="15" fill="#0b1c2e" stroke="#35516b" stroke-width="1.2"/>
+  <text x="105" y="1013" class="body" font-weight="700">DEPLOYMENT</text>
+  <text x="270" y="1013" class="small">Docker Compose orchestrates 3 services: Web (Nginx) · API (FastAPI) · Database (MySQL)  |  Persistent MySQL volume</text>
+  <text x="1520" y="1062" text-anchor="end" class="tiny">Architecture reflects the repository implementation · ML is experimental and uses synthetic demonstration data</text>
+</svg>

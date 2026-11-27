@@ -1,0 +1,40 @@
+{
+    "project": "SupplyShield",
+    "model_type": "Regularized Random Forest",
+    "target": "was_late",
+    "training_rows": 400,
+    "test_rows": 100,
+    "features": [
+        "supplier_id",
+        "supplier_region",
+        "supplier_category",
+        "product_id",
+        "product_category",
+        "quantity",
+        "unit_cost",
+        "planned_lead_days"
+    ],
+    "data_source": "SYNTHETIC",
+    "status": "Prototype only",
+    "limitation": "Model trained on simulated labels. Real-world predictive performance is not established.",
+    "validation": {
+        "status": "NOT READY",
+        "rows": 500,
+        "time_holdout_roc_auc": 0.685,
+        "time_holdout_accuracy": 0.66,
+        "cv_roc_auc_mean": 0.683,
+        "supplier_baseline_roc_auc": 0.666,
+        "majority_baseline_accuracy": 0.42,
+        "train_test_gap": 0.01,
+        "leakage_checks_passed": true,
+        "top_features": [
+            "supplier_region",
+            "supplier_id",
+            "quantity"
+        ],
+        "notes": [
+            "Labels are simulated: scores show the pipeline works, not real-world accuracy.",
+            "The model does not beat a simple per-supplier late-rate baseline; prefer the baseline."
+        ]
+    }
+}

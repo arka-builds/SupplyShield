@@ -1,0 +1,10 @@
+# Minimal runtime dependencies for the web API (used by the Docker image).
+# Use requirements.txt for the full analytics + ML workflow.
+pandas>=2.2,<4
+numpy>=1.26,<3
+mysql-connector-python>=8.3
+SQLAlchemy>=2.0,<3
+python-dotenv>=1.0,<2
+joblib>=1.3,<2
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1

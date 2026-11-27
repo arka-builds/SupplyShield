@@ -1,0 +1,83 @@
+-- SupplyShield core Power BI measures. Adjust table names if required.
+-- NOTE: the shipped PBIX names its tables 'supplyshield suppliers', 'supplyshield purchase_orders',
+-- 'supplyshield products' and 'supplyshield inventory' (MySQL import naming). Replace e.g.
+-- purchase_orders[ with 'supplyshield purchase_orders'[ when pasting into that file.
+-- See POWERBI_REFRESH_CHECKLIST.md.
+
+Total Suppliers =
+DISTINCTCOUNT ( suppliers[supplier_id] )
+
+Total Purchase Orders =
+DISTINCTCOUNT ( purchase_orders[order_id] )
+
+Completed Orders =
+CALCULATE (
+    DISTINCTCOUNT ( purchase_orders[order_id] ),
+    NOT ISBLANK ( purchase_orders[actual_delivery_date] )
+)
+
+Late Orders =
+CALCULATE (
+    DISTINCTCOUNT ( purchase_orders[order_id] ),
+    FILTER (
+        purchase_orders,
+        NOT ISBLANK ( purchase_orders[actual_delivery_date] )
+            && purchase_orders[actual_delivery_date]
+                > purchase_orders[expected_delivery_date]
+    )
+)
+
+On-Time Orders =
+CALCULATE (
+    DISTINCTCOUNT ( purchase_orders[order_id] ),
+    FILTER (
+        purchase_orders,
+        NOT ISBLANK ( purchase_orders[actual_delivery_date] )
+            && purchase_orders[actual_delivery_date]
+                <= purchase_orders[expected_delivery_date]
+    )
+)
+
+On-Time Delivery =
+DIVIDE ( [On-Time Orders], [Completed Orders], 0 )
+
+Late Delivery % =
+DIVIDE ( [Late Orders], [Completed Orders], 0 )
+
+Low-Cover Products =
+COUNTROWS (
+    FILTER (
+        inventory,
+        inventory[average_daily_demand] > 0
+            && DIVIDE (
+                inventory[stock_on_hand],
+                inventory[average_daily_demand]
+            ) < 7
+    )
+)
+
+Total Inventory Units =
+SUM ( inventory[stock_on_hand] )
+
+Products At Or Below Reorder =
+COUNTROWS (
+    FILTER (
+        inventory,
+        inventory[stock_on_hand] <= inventory[reorder_point]
+    )
+)
+
+Average Late Days =
+AVERAGEX (
+    FILTER (
+        purchase_orders,
+        NOT ISBLANK ( purchase_orders[actual_delivery_date] )
+            && purchase_orders[actual_delivery_date]
+                > purchase_orders[expected_delivery_date]
+    ),
+    DATEDIFF (
+        purchase_orders[expected_delivery_date],
+        purchase_orders[actual_delivery_date],
+        DAY
+    )
+)

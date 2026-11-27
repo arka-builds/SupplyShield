@@ -1,0 +1,59 @@
+# Python cache and environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Generated ML artifacts
+*.joblib
+*.pkl
+supplyshield_model_metadata.json
+# Keep the two project model artifacts and their metadata available to the API
+!supplyshield_delivery_model.joblib
+!delivery_delay_model.joblib
+!supplyshield_model_metadata.json
+
+# Generated datasets and reports
+synthetic_ml_training_data.csv
+supplyshield_ml_dataset.csv
+supplyshield_batch_predictions.csv
+delivery_model_test_predictions.csv
+model_evaluation_comparison.csv
+improved_model_comparison.csv
+data_quality_report.csv
+inventory_risk_analysis.csv
+inventory_risk_prioritization.csv
+risk_recommendations.csv
+supplier_delivery_analysis.csv
+supplier_risk_scoring.csv
+supplyshield_executive_summary.csv
+unified_risk_register.csv
+delivery_model_confusion_matrix.png
+
+# Local editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+*.pbix.autosave
+
+# Test caches
+.pytest_cache/
+
+# Additional generated reports
+mysql_diagnostics.csv
+
+# Database-driven analytics exports (generated locally)
+outputs/*.csv
+
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+*.pyc
+
+# Generated validation report
+model_validation_report.json
