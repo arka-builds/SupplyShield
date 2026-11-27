@@ -320,12 +320,28 @@ python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 Interactive API documentation: http://127.0.0.1:8000/docs
 
 ### Start the frontend
+
+## Local Development
+
+These URLs are available while SupplyShield
+is running on your local machine.
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://127.0.0.1:8000 |
+| API Documentation | http://127.0.0.1:8000/docs |
+
+Start the application using:
+
 ```powershell
-cd frontend
-npm install
-npm run dev
+.\START_SUPPLYSHIELD.ps1
 ```
-Open http://localhost:5173. Or run `START_SUPPLYSHIELD.ps1` / `START_SUPPLYSHIELD.bat` on Windows.
+
+## Live Demo
+
+Coming soon — deployment in progress.
+
 
 ### Pages
 - **Overview**: KPIs, supplier/inventory charts, risk distribution, recent orders, priority risks.
